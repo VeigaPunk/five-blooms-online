@@ -151,34 +151,37 @@ fi
 size=$(wc -c < "$apk")
 sha=$(sha256sum "$apk" | cut -d' ' -f1)
 notes=$tmp/notes.md
+# GitHub keeps every line break in release notes, so each paragraph is one line.
 cat > "$notes" <<EOF
-# Five Blooms $version
+Five Blooms is a garden hand game: stake play coins with a garden host, take turns planting five seeds, and the best bed of blooms takes the pot. Every round's dice can be checked afterwards with Verify. Play coins only; nothing is bought or sold.
 
-Five Blooms is a garden hand game: stake play coins with a garden host, take turns planting
-five seeds, and the best bed of blooms takes the pot. Every round's dice can be checked
-afterwards with Verify. Play coins only; nothing is bought or sold.
+The same game plays in the browser: https://veigapunk.github.io/five-blooms-online/
 
-The same game plays in the browser:
-https://veigapunk.github.io/five-blooms-online/
+EOF
 
-Requires Android 8.0 or later. The app needs no permissions and works offline.
+# What's new in this version, for players, when design/release-notes/<versionName>.md exists.
+whats_new=design/release-notes/$version.md
+if [ -f "$whats_new" ]; then
+  { printf '## What'"'"'s new in %s\n\n' "$version"; cat "$whats_new"; echo; } >> "$notes"
+fi
 
+cat >> "$notes" <<EOF
 ## Install
 
-1. Download five-blooms.apk on the phone:
-   https://github.com/$repo/releases/latest/download/five-blooms.apk
+The app needs Android 8.0 or later. It asks for no permissions, works offline and is a small download ($(((size + 500) / 1000)) KB).
+
+1. On the phone, download [five-blooms.apk](https://github.com/$repo/releases/latest/download/five-blooms.apk) (also listed under Assets below).
 2. Open the downloaded file.
-3. When Android asks, allow your browser or file app to install unknown apps.
+3. The app is not from the Play Store, so Android asks first: allow your browser or file app to install unknown apps.
 4. Tap Install.
 
-Updates install over an existing copy because they are signed with the same key; there is no
-need to uninstall the old version first, and your purse and settings stay.
+The [download page](https://veigapunk.github.io/five-blooms-online/app/) has the same steps with more detail. Updates install over an existing copy because they are signed with the same key; there is no need to uninstall the old version first, and your purse and settings stay.
 
 ## Verify the download
 
 - Version: $version (version code $version_code)
-- File SHA-256: $sha
-- Signing certificate SHA-256: $expected_cert
+- File SHA-256: \`$sha\`
+- Signing certificate SHA-256: \`$expected_cert\`
 
 A file with this SHA-256 and this signing certificate is the build published here.
 EOF

@@ -28,7 +28,7 @@
     <header class="topbar"><button class="btn small" data-back>◀ Back</button><h2 id="hostsHead">Choose a garden</h2><span id="hostsPurse" class="chip"></span></header>
     <div id="hostCards"></div>
     <footer class="hostfoot">
-      <label class="toggle"><input type="checkbox" id="houseRule"><span id="houseRuleText">House rule: one replant each per round</span></label>
+      <label class="toggle"><input type="checkbox" id="houseRule"><span id="houseRuleText">House rule: one replant each</span></label>
       <span class="keys key-only">← → choose · Enter sit · R house rule · Esc back</span>
       <span class="keys touch-only">Tap a garden to choose it · tap it again to sit</span>
     </footer>
@@ -106,16 +106,16 @@
       <h2>How to Play</h2>
       <div class="howcols">
         <div>
-          <p>Pick a garden host. Set your stake; both stakes sit side by side. Each side presses <b>Accept</b>, then <b>Accept</b> again on the “Are you sure?” ticket. Changing any stake clears every accept.</p>
-          <p>Both sides seal a secret whole number (0 to 4294967295). The seed is “five-blooms/v1 : round : your number : rival’s number”, and the table pins its SHA-256 fingerprint before the first seed goes in. The dice are xoshiro128**, keyed only by that seed.</p>
-          <p>Take turns planting five seeds. Each seed takes a breath to sprout, then opens in one of seven colours. The fourth and fifth breathe longest.</p>
-          <p><b>Frost bloom</b> (rare): that bed withers and must be replanted from scratch.</p>
-          <p><b>House rule</b> (on from the second garden; each table has its switch on the host row): once both beds are full, each side may dig up one bloom and replant it, or keep the bed.</p>
-          <p>Best hand takes the pot. Same hand? Higher colours win (Peony high, Poppy low). Identical beds split.</p>
-          <p>After the round, <b>Verify</b> replays it from the revealed seed.</p>
+          <p>Pick a garden and set your stake in play coins; nothing is bought or sold. Each side presses <b>Accept</b>, then <b>Accept</b> again on the “Are you sure?” ticket, and both stakes go into the pot. Changing a stake clears every accept.</p>
+          <p>Take turns planting five seeds. Each seed takes a breath to sprout, then opens in one of seven colours.</p>
+          <p>The better hand takes the pot. Same hand? Higher colours win (Peony high, Poppy low). Identical beds split it.</p>
+          <p><b>Frost bloom</b> (rare): that bed withers and must be planted again from scratch.</p>
+          <p><b>House rule</b> (off at the first garden, on at the others; the switch sits under the garden cards): once both beds are full, each side may dig up one bloom and replant it, or keep the bed.</p>
+          <p><b>Fair dice</b>: before planting, each side seals a secret number. Together they make the seed that decides every colour, and the table shows the seed’s fingerprint first. After the round, <b>Verify</b> reveals the seed and replays the round from it.</p>
         </div>
         <div>
           <table id="oddsTable"></table>
+          <p>Bigger gardens open as your purse grows. Clean out a host’s bank to win its rosette.</p>
           <p class="sub" id="howKeys"></p>
         </div>
       </div>
@@ -126,6 +126,6 @@
 <p id="status" class="sr" aria-live="polite"></p>
 <div id="crash" class="toast" role="alert"><p>Something went wrong in the garden. Your purse and any round in the ground are saved.</p><button id="crashCopy" class="btn small">Copy report</button> <button id="crashClose" class="btn small ghost">Close</button></div>
 <button id="mute" class="btn small" aria-label="Sound">♪</button>
-</div></div>
+</div><p id="turn">Turn your phone sideways for a bigger table</p></div>
 <script type="module" src="./client.js"></script>
 </body></html>

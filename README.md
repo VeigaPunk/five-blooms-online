@@ -4,6 +4,8 @@ Stake play coins with a garden host, take turns planting five seeds, and let the
 
 **[Play in the browser](https://veigapunk.github.io/five-blooms-online/)** · **[Download the Android app (APK)](https://github.com/VeigaPunk/five-blooms-online/releases/latest/download/five-blooms.apk)** · [Latest release](https://github.com/VeigaPunk/five-blooms-online/releases/latest)
 
+![A round at the Kitchen Garden: both beds in bloom, the pot on the lawn and the seed's fingerprint on the ticket between them](docs/table.webp)
+
 ## How to play
 
 1. Choose **Play Solo** and pick a garden. Five hosts keep five gardens with rising stakes; the bigger tables open as your purse grows.
@@ -12,11 +14,13 @@ Stake play coins with a garden host, take turns planting five seeds, and let the
 4. Your five colours make a hand: **Five Alike**, **Four Alike**, **Full Bed** (three and two), **Three Alike**, **Two Pairs**, **One Pair** or **Nothing**. The better hand takes the pot. With the same hand, higher colours win (Peony high, Poppy low); identical beds split the pot.
 5. A rare **frost bloom** withers that whole bed, and it has to be planted again from scratch.
 
-**House rule.** Each garden has its own switch on the garden row: off at the first garden, on at the others. With it on, once both beds are full each side may dig up one bloom and plant it again, or keep the bed.
+**House rule.** Each garden has its own switch under the garden cards: off at the first garden, on at the others. With it on, once both beds are full each side may dig up one bloom and plant it again, or keep the bed. The stake panel says which way the table plays before you put a coin in.
+
+![The five gardens and their hosts, from the Allotment Gate to the Moon Garden](docs/gardens.webp)
 
 **Two Players** puts two people on one screen, Left and Right, each with their own buttons and keys.
 
-It plays with a mouse, a keyboard or a touch screen. On a phone, tap a garden to choose it and tap it again to sit; tap your own bed (or **Plant**) to sow, and tap a bloom to replant it. On a keyboard, **How to Play** lists the keys.
+It plays with a mouse, a keyboard or a touch screen. On a phone, hold it sideways; tap a garden to choose it and tap it again to sit, tap your own bed (or **Plant**) to sow, and tap a bloom to replant it. On a keyboard, **How to Play** lists the keys.
 
 The coins are play coins that exist only in your browser or on your phone. Nothing is bought, sold or paid out. Your purse, streaks and settings are saved on your device, and a round that is still in the ground when the page closes is waiting for you when you come back.
 
@@ -25,11 +29,11 @@ The coins are play coins that exist only in your browser or on your phone. Nothi
 The host cannot pick its colours, and neither can you. Here is how you can see that for yourself.
 
 1. **Before the first seed**, both sides put in a secret whole number (yours is in the box under your stake; the dice button picks a new random one, or type your own). The game joins the round number and both secrets into one line of text, the *seed*, for example `five-blooms/v1:1:123:456`.
-2. The seed stays hidden during the round, but its **fingerprint** is shown on the ticket under the beds before anyone plants. The fingerprint is the seed's SHA-256 hash: it pins the seed down without giving it away, so the seed cannot be swapped later without the fingerprint changing.
+2. The seed stays hidden during the round, but its **fingerprint** is shown on the ticket between the beds before anyone plants (tap the ticket to read all 64 characters). The fingerprint is the seed's SHA-256 hash: it pins the seed down without giving it away, so the seed cannot be swapped later without the fingerprint changing.
 3. **Every colour and every frost comes from the seed and nothing else.** The seed is fed to a fixed, published number generator (xoshiro128\*\*, keyed by `SHA-256(seed + "|rng")`); each bloom takes the next numbers from it in planting order. No clock, no hidden coin flip.
 4. **After the round**, the seed is revealed. Press **Verify** (or tap the ticket). The game hashes the revealed seed and compares it with the fingerprint it showed you before planting, then replays the whole round from the seed and the keep-or-replant choices, roll by roll, and lists every draw. "✓ Replayed from the seed … match" means the round you watched is exactly the round that seed produces.
 
-You do not have to trust the Verify screen either. Write down or screenshot the fingerprint before planting; after the round, copy the seed from Verify and hash it yourself:
+You do not have to trust the Verify screen either. Write down or screenshot the fingerprint before planting; after the round, select the seed on Verify, copy it and hash it yourself:
 
 ```sh
 printf '%s' 'five-blooms/v1:1:123:456' | sha256sum
@@ -73,7 +77,7 @@ In the browser, `window.__omGame.runSelfTests()` runs five rule checks on the pa
 
 ## Android app
 
-**[Download five-blooms.apk](https://github.com/VeigaPunk/five-blooms-online/releases/latest/download/five-blooms.apk)**: one tap on the phone downloads the app from the [latest release](https://github.com/VeigaPunk/five-blooms-online/releases/latest); open the file to install it. Nothing has to be built and no computer is needed. It needs Android 8.0 or later. The app is not in the Play Store, so Android asks you to allow installs from your browser the first time; the [download page](https://veigapunk.github.io/five-blooms-online/app/) walks through it and lists the signing certificate's fingerprint for anyone who wants to check the file.
+**[Download five-blooms.apk](https://github.com/VeigaPunk/five-blooms-online/releases/latest/download/five-blooms.apk)**: one tap on the phone downloads the app (about 126 KB) from the [latest release](https://github.com/VeigaPunk/five-blooms-online/releases/latest); open the file to install it. Nothing has to be built and no computer is needed. It needs Android 8.0 or later. The app is not in the Play Store, so Android asks you to allow installs from your browser the first time; the [download page](https://veigapunk.github.io/five-blooms-online/app/) walks through it and lists the signing certificate's fingerprint for anyone who wants to check the file.
 
 The app is the same game full-screen in landscape. It asks for no permissions and works offline. The Back button closes How to Play, Verify or the "Are you sure?" ticket and steps back from the gardens; on the title, or while seeds are in the ground, it puts the app in the background and the round waits for you.
 

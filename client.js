@@ -40,9 +40,21 @@ const stage = $('stage'), canvas = $('game');
 let scale = 1;
 // Backing-store scale follows the device pixel ratio (half steps, 1..3); the quality governor can cap it.
 const quality = { cap: 3, natural: 1, ema: 1000 / 60, slow: 0, fast: 0, drops: 0, raises: 0 };
+// A soft keyboard that resizes the page (the Android app, some mobile browsers) would shrink the whole table to a
+// stamp. While a secret-number field has focus on a touch screen and only the height has shrunk, the stage keeps
+// its size and slides up so the field sits in the strip the keyboard leaves.
+let fullW = innerWidth, fullH = innerHeight;
 function fit() {
-  scale = Math.min(innerWidth / STAGE.W, innerHeight / STAGE.H);
-  const x = (innerWidth - STAGE.W * scale) / 2, y = (innerHeight - STAGE.H * scale) / 2;
+  const field = document.activeElement;
+  const typing = !!field && field.tagName === 'INPUT' && document.documentElement.classList.contains('touch') && innerWidth === fullW && innerHeight < fullH * 0.85;
+  if (!typing) { fullW = innerWidth; fullH = innerHeight; }
+  scale = Math.min(fullW / STAGE.W, fullH / STAGE.H);
+  const x = (fullW - STAGE.W * scale) / 2; let y = (fullH - STAGE.H * scale) / 2;
+  if (typing) {
+    const fr = field.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    const cy = (fr.top + fr.height / 2 - sr.top) * STAGE.H / sr.height; // the field's centre in stage units
+    y = clamp(innerHeight / 2 - cy * scale, Math.min(y, innerHeight - STAGE.H * scale), y);
+  }
   stage.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
   Object.assign(canvas.style, { left: x + 'px', top: y + 'px', width: STAGE.W * scale + 'px', height: STAGE.H * scale + 'px' });
   quality.natural = clamp(Math.ceil(scale * (devicePixelRatio || 1) * 2) / 2, 1, 3);
@@ -112,6 +124,7 @@ document.documentElement.classList.toggle('touch', touchMode);
 addEventListener('pointerdown', e => { if (e.pointerType === 'touch') setTouchMode(true); else if (e.pointerType === 'mouse') setTouchMode(false); }, true);
 const human = side => mode === 'duel' || side === 'a';
 const sideName = side => (mode === 'duel' ? (side === 'a' ? 'Left' : 'Right') : side === 'a' ? 'You' : C.hosts[V.host].name);
+const whose = (side, capital) => (sideName(side) === 'You' ? (capital ? 'Your' : 'your') : sideName(side) + '’s');
 const colourName = c => C.colours[c]?.name ?? '?';
 
 function handLabel(h) {
@@ -144,7 +157,9 @@ function back() {
 
 // title
 function renderTitle() {
-  $('titleStats').textContent = `Purse ${coins(save.purse)} · Best streak ${save.bestStreak} · Rosettes ${save.rosettes.reduce((a, b) => a + b, 0)} · ${rankTitle(save.bestPurse)}`;
+  // A first visit says what the coins are; after the first solo round the chip carries the record instead.
+  $('titleStats').textContent = save.rounds === 0 ? `Purse ${coins(save.purse)} in play coins · nothing is bought or sold`
+    : `Purse ${coins(save.purse)} · Best streak ${save.bestStreak} · Rosettes ${save.rosettes.reduce((a, b) => a + b, 0)} · ${rankTitle(save.bestPurse)}`;
   $('howBtn').classList.toggle('new', !save.seenHowTo);
 }
 $('start').addEventListener('click', e => { e.currentTarget.blur(); audio.unlock(); audio.sfx('click'); mode = 'solo'; show('hosts'); });
@@ -196,10 +211,12 @@ function renderHosts() {
   C.hosts.forEach((h, i) => {
     const lock = locked(i), el = hostCards[i];
     el.className = 'hcard' + (i === hostSel ? ' sel' : '') + (lock ? ' locked' : '');
-    el.setAttribute('aria-label', `${h.name}, ${h.garden}. Stakes ${h.min} to ${h.max}.${houseRuleAt(i) ? ' One replant each.' : ''}${lock ? ' Locked: ' + lock : ''}`);
-    el.innerHTML = `${save.rosettes[i] ? `<span class="ros">✿ ${save.rosettes[i]}</span>` : ''}${houseRuleAt(i) ? '<span class="hr">Replant rule</span>' : ''}<h3>${h.name}</h3><p class="gd">${h.garden}</p>`
+    el.setAttribute('aria-label', `${h.name}, ${h.garden}. Stakes ${h.min} to ${h.max}.${houseRuleAt(i) ? ' House rule: one replant each.' : ''}${lock ? ' Locked: ' + lock : ''}`);
+    el.innerHTML = `${save.rosettes[i] ? `<span class="ros">✿ ${save.rosettes[i]}</span>` : ''}${houseRuleAt(i) ? '<span class="hr">House rule</span>' : ''}<h3>${h.name}</h3><p class="gd">${h.garden}</p>`
       + `<p class="lim">Stakes ${h.min}–${h.max}</p>` + (mode === 'solo' ? `<p class="bank">Bank ${coins(save.banks[i])}</p>` : '')
-      + (lock ? `<p class="lock">🔒 ${lock}</p>` : `<p class="bio">${HOST_TEXT[i].bio}</p>`);
+      + (lock ? `<p class="lock">🔒 ${lock}</p>` : `<p class="bio">${HOST_TEXT[i].bio}</p>`)
+      // the chosen garden says how to sit down, so the second tap (or the click) is never a guess
+      + (i === hostSel && !lock ? '<span class="sit"><span class="touch-only">Tap to sit</span><span class="key-only">Click to sit</span></span>' : '');
   });
 }
 $('houseRule').addEventListener('change', e => { save.houseRules[hostSel] = e.target.checked; persist(); audio.sfx('click'); e.target.blur(); renderHosts(); });
@@ -245,7 +262,7 @@ function secretOf(side) {
 }
 function accept(side) {
   if (!human(side)) return;
-  if (V.stage === 'confirm') secretOf(side); // lock in a valid secret before the final accept
+  if (V.stage === 'confirm') { cols[side].querySelector('input').blur(); secretOf(side); } // lock in a valid secret before the final accept
   if (send({ type: 'accept', side })) audio.sfx('accept', { level: V.stage === 'confirm' || V.stage === 'secrets' ? 2 : 1 });
 }
 function decline(side) { if (send({ type: 'decline', side })) audio.sfx('acceptsReset'); }
@@ -255,6 +272,11 @@ for (const s of SIDES) {
   col.querySelector('.plus').addEventListener('click', e => { e.currentTarget.blur(); bumpStake(s, 1); });
   col.querySelector('.accept').addEventListener('click', e => { e.currentTarget.blur(); audio.unlock(); accept(s); });
   col.querySelector('.dice').addEventListener('click', e => { e.currentTarget.blur(); newSecret(s); audio.sfx('click'); });
+  // The field arrives full (ten digits is the limit). Focusing it sets the number aside as the placeholder, so the
+  // first digit typed starts a new one; left empty, the number comes back.
+  const field = col.querySelector('input');
+  field.addEventListener('focus', () => { field.placeholder = field.value; field.value = ''; });
+  field.addEventListener('blur', () => { if (!field.value.trim()) field.value = field.placeholder; field.placeholder = ''; });
 }
 $('declineBtn').addEventListener('click', e => { e.currentTarget.blur(); decline('a'); });
 $('leaveStake').addEventListener('click', e => { e.currentTarget.blur(); leaveTable(); });
@@ -282,14 +304,16 @@ function renderStake() {
     btn.disabled = !!done; btn.classList.toggle('done', !!done);
     setText(btn, done ? (st === 'stake' ? 'Accepted' : 'Locked in') : st === 'stake' ? 'Accept' : 'Accept again');
     col.querySelector('.secret').style.display = mine ? '' : 'none';
-    col.querySelector('input').disabled = st !== 'confirm';
-    const tapHint = 'Tap − / + to stake, then Accept';
-    setText(col.querySelector('.keyhint'), mode === 'solo' ? (mine ? (touchMode ? tapHint : '↑ ↓ stake · Enter accept') : st === 'stake' ? (done ? 'Accepted.' : 'Waiting for you…') : done ? 'Locked in. Seals a secret of its own.' : 'Waiting for you…')
+    const field = col.querySelector('input');
+    if (st !== 'confirm' && document.activeElement === field) field.blur(); // a disabled field would keep the focus and never restore its number
+    field.disabled = st !== 'confirm';
+    const tapHint = st === 'stake' ? 'Tap − / + to stake, then Accept' : 'Keep the number or type your own';
+    setText(col.querySelector('.keyhint'), mode === 'solo' ? (mine ? (touchMode ? tapHint : st === 'stake' ? '↑ ↓ stake · Enter accept' : 'Enter accept · Esc change stakes') : st === 'stake' ? (done ? 'Accepted.' : 'Waiting for you…') : done ? 'Locked in. Seals a secret of its own.' : 'Waiting for you…')
       : touchMode ? tapHint : s === 'a' ? 'A / D stake · W accept · S back' : '← / → stake · ↑ accept · ↓ back');
   }
   setText($('potVal'), coins(V.stake.a + V.stake.b));
-  setText($('stakeRule'), V.houseRule ? 'Table rule: one replant each once both beds are full.'
-    : 'Table rule: no replants. Five seeds, five blooms.');
+  setText($('stakeRule'), V.houseRule ? 'House rule: one replant each, once both beds are full.'
+    : 'No house rule here: five seeds, five blooms.');
   // first-round coach: the three steps to the first seed, until a round has been played through
   const coach = $('coach'), step = st === 'stake' ? 0 : st === 'confirm' ? 1 : 2;
   coach.style.display = save.coached ? 'none' : '';
@@ -507,17 +531,18 @@ function renderResult() {
   }
   const w = V.winner, ha = V.hands.a, hb = V.hands.b;
   $('verifyBtn').style.display = '';
-  // Same rank but a winner: name the colour that decided it, so the tie-break never looks like a mistake.
-  let edge = '';
+  // Different hands: say which beat which, so a first round explains itself. Same hand but a winner: name the
+  // colour that decided it, so the tie-break never looks like a mistake.
+  let hands = `${sideName('a')}: <b>${handLabel(ha)}</b> · ${sideName('b')}: <b>${handLabel(hb)}</b>`;
   if (w !== 'tie' && ha.rank === hb.rank) {
     const i = ha.key.findIndex((v, j) => j > 0 && v !== hb.key[j]), wk = V.hands[w].key[i], lk = V.hands[other(w)].key[i];
-    edge = `<br>Same hand — ${esc(sideName(w) === 'You' ? 'your' : sideName(w) + '’s')} ${colourName(wk)} beats ${esc(sideName(other(w)) === 'You' ? 'your' : sideName(other(w)) + '’s')} ${colourName(lk)}.`;
-  }
+    hands += `<br>Same hand — ${whose(w)} ${colourName(wk)} beats ${whose(other(w))} ${colourName(lk)}.`;
+  } else if (w !== 'tie') hands = `${whose(w, true)} <b>${handLabel(V.hands[w])}</b> beats ${whose(other(w))} <b>${handLabel(V.hands[other(w)])}</b>`;
   if (mode === 'solo') {
     p.classList.add(w === 'a' ? 'win' : w === 'b' ? 'lose' : 'tie');
     $('resTitle').textContent = w === 'a' ? 'You take the pot!' : w === 'b' ? `${h.name} takes the pot` : 'Even beds';
     const quip = w === 'a' ? pick(ht.loseLine) : w === 'b' ? pick(ht.winLine) : pick(ht.tieLine);
-    $('resHands').innerHTML = `You: <b>${handLabel(ha)}</b> · ${h.name}: <b>${handLabel(hb)}</b>${edge}<br><i>“${V.hostBroken ? ht.broken : quip}”</i>`;
+    $('resHands').innerHTML = `${hands}<br><i>“${V.hostBroken ? ht.broken : quip}”</i>`;
     const delta = V.payout.a - V.stake.a;
     $('resCoins').textContent = w === 'tie' ? 'Stakes returned' : delta >= 0 ? `+${coins(delta)}` : `−${coins(-delta)}`;
     const st = save.streak > 0 ? `Win streak ${save.streak}` : save.streak < 0 ? `Cold streak ${-save.streak}` : 'Streak level';
@@ -525,7 +550,7 @@ function renderResult() {
   } else {
     p.classList.add(w === 'tie' ? 'tie' : 'win');
     $('resTitle').textContent = w === 'tie' ? 'Even beds' : `${sideName(w)} takes the pot!`;
-    $('resHands').innerHTML = `Left: <b>${handLabel(ha)}</b> · Right: <b>${handLabel(hb)}</b>${edge}`;
+    $('resHands').innerHTML = hands;
     $('resCoins').textContent = w === 'tie' ? 'Stakes returned' : `${sideName(w)} +${coins(V.payout[w] - V.stake[w])}`;
     $('resStreak').textContent = `Left ${coins(V.purse.a)} · Right ${coins(V.purse.b)}`;
   }
@@ -549,6 +574,8 @@ function runVerify() {
   $('vAlgo').textContent = `Hash: ${C.hashName}. Dice: ${C.prngName} pseudo-random generator, keyed only by ${C.prngKeyFormat}. Seed = ${C.seedFormat}.`;
   const facts = [];
   const fp = V.fingerprint;
+  // Nothing to replay until the seed is out: the roll log and Replay Again wait for the end of the round.
+  $('vLog').style.display = $('vRun').style.display = settled ? '' : 'none';
   if (!settled) {
     facts.push(['Fingerprint', fp || 'not pinned yet'], ['Seed', 'sealed until the round ends']);
     $('vFacts').innerHTML = facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
@@ -557,7 +584,7 @@ function runVerify() {
   const recomputed = L.sha256hex(V.seed);
   // The pin only counts as checked when this screen actually showed it before planting.
   const pinSeen = typeof shownFingerprint === 'string', fpOk = recomputed === fp && (!pinSeen || shownFingerprint === fp);
-  facts.push([`${sideName('a')} secret`, V.secrets.a], [`${sideName('b')} secret`, V.secrets.b], ['Seed', V.seed],
+  facts.push([`${whose('a', true)} secret`, V.secrets.a], [`${whose('b', true)} secret`, V.secrets.b], ['Seed', V.seed],
     ['Fingerprint shown', pinSeen ? shownFingerprint : 'not seen on this screen'], ['SHA-256(seed) now', `${recomputed} ${!fpOk ? '✗ MISMATCH' : pinSeen ? '✓ match' : '(no pin to compare)'}`],
     ['Planting order', `${sideName(V.first)} first${V.houseRule ? ' · house rule on' : ''}${V.decisions.length ? ' · choices ' + V.decisions.map(d => `${sideName(d.side)}:${d.slot < 0 ? 'keep' : 'slot ' + (d.slot + 1)}`).join(', ') : ''}`]);
   $('vFacts').innerHTML = facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');

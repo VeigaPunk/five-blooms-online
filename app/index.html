@@ -17,9 +17,10 @@
   <section id="get" class="panel">
     <h2>The Android app</h2>
     <p>Five Blooms is a garden hand game. Stake play coins with one of five garden hosts, take turns planting five seeds, and the best bed of blooms takes the pot. Every round can be checked afterwards: Verify replays it from the seed both sides sealed before the first seed went in.</p>
+    <img class="shot" src="../docs/table.webp" width="1280" height="720" alt="A round at the Kitchen Garden: both beds in bloom, the pot on the lawn and the seed's fingerprint on the ticket between them">
     <p>The app is the same game full-screen in landscape. It needs no permissions, works offline, and keeps your purse, streaks and settings on the phone.</p>
     <p class="download-row"><a id="download" class="btn big" href="https://github.com/VeigaPunk/five-blooms-online/releases/latest/download/five-blooms.apk">Download the APK</a></p>
-    <p class="small">Needs Android 8.0 or later. Free, from the game's public GitHub releases. Play coins only; nothing is bought or sold.</p>
+    <p class="small">Needs Android 8.0 or later. A small download (about 126 KB), free, from the game's public GitHub releases. Play coins only; nothing is bought or sold.</p>
   </section>
 
   <section id="install" class="panel">
@@ -37,7 +38,9 @@
     <h2>Checking the download</h2>
     <p>Every release is signed with the same key. Its signing certificate SHA-256 is:</p>
     <code id="cert"><span>764166d60887c5bc1816a0ead92a8d53</span><span>e13cae09b8e987004425690ac9dd7de6</span></code>
-    <p>With the Android SDK: <code class="cmd">apksigner verify --print-certs five-blooms.apk</code> and compare the line "certificate SHA-256 digest".</p>
+    <p>With the Android SDK, run</p>
+    <code class="cmd">apksigner verify --print-certs five-blooms.apk</code>
+    <p>and compare the line "certificate SHA-256 digest".</p>
     <p>Android also refuses to install an update signed with any other key.</p>
   </section>
 
