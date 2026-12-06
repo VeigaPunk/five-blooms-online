@@ -58,6 +58,21 @@ The rules, the fair-dice seed format, the dice stream and the odds are untouched
   app was in the background and `started` again on return. Sound turned off, app force-stopped and relaunched: still
   off.
 
+## Release
+
+- The site was published to the public repository's `main` and served by GitHub Pages at
+  https://veigapunk.github.io/five-blooms-online/. The APK was rebuilt from that `main` (same SHA-256 as above) and
+  `device-smoke.sh` passed again on it.
+- `tools/release-apk.sh --dry-run` printed the plan (tag `v1.0.0`, asset `five-blooms.apk`, latest, not a
+  prerelease) with no refusal; the real run created release `v1.0.0`. Afterwards a dry run refused because the tag
+  exists, and a dry run on an APK signed with another key refused on the certificate.
+- After publishing: the latest-download URL answered 302 → 302 → HTTP 200 and the downloaded file's SHA-256 equals
+  the built APK; the site, `app/` and the latest-release page answered 200; `gh release view` shows one asset,
+  `five-blooms.apk`, not a draft or prerelease, marked Latest; the public README renders the three header links.
+- Headless Chromium against the Pages site: `test/smoke.mjs` at 960×540 and 390×844 passed (0 console errors, 0 failed
+  requests); the touch-only walk passed at 844×390 and 390×844 (0 console errors, 0 failed requests); `app/` at phone
+  and desktop sizes passed.
+
 ## Not checked
 
 - A real phone: touch feel, sound through a speaker (the emulator's streams were observed, not heard), Android 8–15.
