@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- design/style.md: the dark loam border around the stage, the lawn and Buttercup. -->
+    <color name="loam">#FF1D140D</color>
+    <color name="lawn">#FF6FAE4F</color>
+    <color name="buttercup">#FFF4CF2C</color>
+
+    <!-- Dark from the first frame: the window shows the loam border until the page paints. -->
+    <style name="Theme.FiveBlooms" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/loam</item>
+        <item name="android:colorBackground">@color/loam</item>
+        <item name="android:colorPrimary">@color/lawn</item>
+        <item name="android:colorAccent">@color/buttercup</item>
+        <item name="android:statusBarColor">@color/loam</item>
+        <item name="android:navigationBarColor">@color/loam</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="28">shortEdges</item>
+    </style>
+</resources>

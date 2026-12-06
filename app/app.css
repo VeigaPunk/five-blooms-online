@@ -1,0 +1,71 @@
+/* Five Blooms for Android: a scrolling document in the game's Flash-era parlour look (design/style.md):
+   parchment panels in wooden frames on the mown lawn, chunky Trebuchet headings with a thick ink stroke,
+   Verdana body, Buttercup buttons with a hard ink drop. */
+:root {
+  --ink: #2b1d14; --loam: #1d140d; --wood: #8a5a32; --parch: #f5e6c8; --parch-hi: #fff6df; --parch-lo: #d9c49a;
+  --lawn: #6fae4f; --lawn2: #5b9640; --gold: #ffd84a; --butter: #f0b93a; --text: #2b1d14; --dim: #6b4a2e;
+  --display: "Trebuchet MS", Verdana, sans-serif; --body: Verdana, "DejaVu Sans", sans-serif;
+  --mono: "Courier New", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--loam); }
+body { margin: 0; min-height: 100vh; color: var(--text); font: 400 15px/1.55 var(--body); overflow-wrap: break-word;
+  background: repeating-linear-gradient(90deg, var(--lawn) 0 64px, var(--lawn2) 64px 128px);
+  -webkit-text-size-adjust: 100%; }
+
+.page { width: 100%; max-width: 640px; margin: 0 auto;
+  padding: clamp(14px, 4vw, 32px) clamp(12px, 4vw, 24px) calc(clamp(24px, 5vw, 48px) + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: clamp(14px, 3vw, 22px); }
+
+/* ---------- masthead: the game's logo, slightly tilted ---------- */
+.masthead { text-align: center; padding: clamp(6px, 2vw, 18px) 0 0; }
+h1 { margin: 0; font: 900 clamp(40px, 13vw, 72px)/1 var(--display); letter-spacing: 2px; color: var(--gold);
+  -webkit-text-stroke: clamp(3px, 1vw, 5px) var(--ink); paint-order: stroke fill; text-shadow: 0 5px 0 var(--ink), 0 9px 16px rgba(0,0,0,.35);
+  transform: rotate(-2deg); }
+.tagline { margin: .35em 0 0; font: 700 clamp(17px, 4.6vw, 22px)/1.3 var(--display); color: #fff;
+  -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
+
+/* ---------- panels: parchment in a wooden frame ---------- */
+.panel { border: 4px solid var(--ink); border-radius: 14px; background: var(--parch);
+  box-shadow: inset 0 0 0 4px var(--wood), inset 0 0 0 6px var(--parch-hi), 0 5px 0 var(--ink), 0 12px 24px rgba(0,0,0,.3);
+  padding: clamp(18px, 4.5vw, 26px); }
+.panel > :last-child { margin-bottom: 0; }
+h2 { margin: 0 0 10px; font: 800 clamp(21px, 5vw, 28px)/1.2 var(--display); color: #fff;
+  -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; text-shadow: 0 3px 0 var(--ink); }
+p { margin: 0 0 .85em; }
+.small { font-size: 12.5px; line-height: 1.5; color: var(--dim); }
+ol { margin: 0 0 1em; padding-left: 1.6em; }
+li { margin: 0 0 .75em; padding-left: 2px; }
+li::marker { color: var(--wood); font: 800 1em var(--display); }
+code { font-family: var(--mono); }
+.cmd { display: inline-block; max-width: 100%; padding: 1px 6px; border: 2px dashed var(--wood); border-radius: 6px;
+  background: var(--parch-hi); font-weight: 700; font-size: .92em; overflow-wrap: anywhere; }
+
+/* ---------- links and buttons ---------- */
+a { color: #2f6f2c; font-weight: 700; text-underline-offset: 3px; }
+a:focus-visible, .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; max-width: 100%; min-height: 48px;
+  padding: 10px 26px; border: 3px solid var(--ink); border-radius: 12px; background: linear-gradient(#ffe58a, var(--butter));
+  color: var(--ink); font: 800 clamp(17px, 4.6vw, 21px)/1.2 var(--display); text-align: center; text-decoration: none;
+  box-shadow: 0 4px 0 var(--ink); cursor: pointer; touch-action: manipulation; transition: transform .06s, box-shadow .06s, filter .12s; }
+@media (hover: hover) { .btn:hover { filter: brightness(1.08); } }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.download-row { margin: 16px 0 10px; }
+
+/* ---------- certificate: two lines of 32 hex digits where there is room ---------- */
+#cert { display: block; width: fit-content; max-width: 100%; margin: 10px 0 14px; padding: 10px 14px;
+  border: 2px dashed var(--wood); border-radius: 8px; background: var(--parch-hi); box-shadow: 0 2px 0 rgba(43,29,20,.33);
+  font: 700 clamp(12px, 3.6vw, 15px)/1.7 var(--mono); overflow-wrap: anywhere; word-break: break-all;
+  user-select: all; -webkit-user-select: all; }
+#cert span { display: inline-block; }
+
+/* ---------- footer: white-on-lawn labels with the ink stroke ---------- */
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.foot a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 10px; border-radius: 10px;
+  color: #fff; font: 800 15px var(--display); text-decoration: none; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
+@media (hover: hover) { .foot a:hover { text-decoration: underline; } }
+.foot a:focus-visible { outline-color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

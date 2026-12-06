@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ system splash: dark loam behind the launcher bloom on its lawn, never the default white. -->
+    <style name="Theme.FiveBlooms" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/loam</item>
+        <item name="android:colorBackground">@color/loam</item>
+        <item name="android:colorPrimary">@color/lawn</item>
+        <item name="android:colorAccent">@color/buttercup</item>
+        <item name="android:statusBarColor">@color/loam</item>
+        <item name="android:navigationBarColor">@color/loam</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:windowSplashScreenBackground">@color/loam</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/lawn</item>
+    </style>
+</resources>

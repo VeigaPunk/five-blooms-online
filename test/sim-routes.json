@@ -1,0 +1,69 @@
+{
+  "reference": "reference",
+  "houseRule": [
+    {
+      "fromTick": 1,
+      "toTick": 1,
+      "action": {
+        "type": "sit",
+        "mode": "solo",
+        "host": 0,
+        "purseA": 100,
+        "purseB": 150,
+        "houseRule": true
+      }
+    },
+    {
+      "fromTick": 2,
+      "toTick": 2,
+      "action": {
+        "type": "stake",
+        "side": "a",
+        "amount": 10
+      }
+    },
+    {
+      "fromTick": 3,
+      "toTick": 3,
+      "action": {
+        "type": "accept",
+        "side": "a"
+      }
+    },
+    {
+      "fromTick": 10,
+      "toTick": 10,
+      "action": {
+        "type": "accept",
+        "side": "a"
+      }
+    },
+    {
+      "fromTick": 17,
+      "toTick": 17,
+      "action": {
+        "type": "secret",
+        "side": "a",
+        "value": 2
+      }
+    },
+    {
+      "fromTick": 18,
+      "toTick": 2500,
+      "action": {
+        "type": "plant",
+        "side": "a"
+      }
+    },
+    {
+      "fromTick": 208,
+      "toTick": 2500,
+      "action": {
+        "type": "replant",
+        "side": "a",
+        "slot": 0
+      }
+    }
+  ],
+  "idle": "idle"
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Themed-icon silhouette: the five petals and the bloom's centre, separated so the shape reads in one colour. -->
+    <path android:pathData="M54,38.7 C43.4,35.96 42.28,24.26 54,22.3 C65.72,24.26 64.6,35.96 54,38.7 Z" android:fillColor="#FFFFFFFF" />
+    <path android:pathData="M64.27,46.16 C63.6,35.23 74.38,30.56 79.87,41.09 C81.63,52.84 70.15,55.4 64.27,46.16 Z" android:fillColor="#FFFFFFFF" />
+    <path android:pathData="M60.35,58.24 C70.53,54.22 78.32,63.03 69.99,71.51 C59.36,76.81 53.38,66.68 60.35,58.24 Z" android:fillColor="#FFFFFFFF" />
+    <path android:pathData="M47.65,58.24 C54.62,66.68 48.64,76.81 38.01,71.51 C29.68,63.03 37.47,54.22 47.65,58.24 Z" android:fillColor="#FFFFFFFF" />
+    <path android:pathData="M43.73,46.16 C37.85,55.4 26.37,52.84 28.13,41.09 C33.62,30.56 44.4,35.23 43.73,46.16 Z" android:fillColor="#FFFFFFFF" />
+    <path android:pathData="M47,49.5 A7,7 0 1 0 61,49.5 A7,7 0 1 0 47,49.5 Z" android:fillColor="#FFFFFFFF" />
+</vector>

@@ -1,0 +1,10 @@
+asset,role,provider,source,license,cost,status,fallback,notes
+garden backdrop + beds,scene,procedural (user scope),src/render.js canvas drawing,original,0,shipped,n/a (is code),flat vector with ink outlines per design/style.md
+seven bloom sprites,hero,procedural (user scope),src/render.js canvas drawing,original,0,shipped,n/a (is code),colour + distinct petal shape per colour
+host portraits x5 + two gardeners,focal,procedural (user scope),src/render.js drawPortrait,original,0,shipped,n/a (is code),bust portraits with idle/pleased/cross moods
+frost bloom + frost overlay,signal,procedural (user scope),src/render.js canvas drawing,original,0,shipped,n/a (is code),ice shards and overlay ~1.2 s
+UI and micro SFX,sfx,procedural (user scope),src/audio.js Web Audio synthesis,original,0,shipped,n/a (is code),23 named sounds incl. sprout breath with heartbeat on slots 4-5
+garden waltz BGM loops,music,procedural (user scope),src/audio.js Web Audio scheduler,original,0,shipped,n/a (is code),title / garden / night variants; tension thins to bass + heartbeat
+Android launcher icon (adaptive: lawn background + five-petal bloom foreground + monochrome),icon,procedural (user scope),android/app/src/main/res/drawable/ic_launcher_*.xml vector drawables,original,0,shipped,n/a (is code),five petals in Poppy / Marigold / Buttercup / Cornflower / Peony with ink outlines on mown lawn stripes; APK only
+download page favicon,icon,procedural (user scope),inline SVG data URL in app/index.html,original,0,shipped,n/a (is code),five coloured dots around a gold centre; site only
+ElevenLabs signature SFX,sfx,elevenlabs,not requested,user-authorised,0 calls,not used,synth in src/audio.js,lead could not establish "clearly better" headlessly; left for the user's ear

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- The lawn from design/style.md: #6fae4f with #5b9640 mown stripes. -->
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#FF6FAE4F" />
+    <path android:pathData="M-6,0 H6 V108 H-6 Z" android:fillColor="#FF5B9640" />
+    <path android:pathData="M18,0 H30 V108 H18 Z" android:fillColor="#FF5B9640" />
+    <path android:pathData="M42,0 H54 V108 H42 Z" android:fillColor="#FF5B9640" />
+    <path android:pathData="M66,0 H78 V108 H66 Z" android:fillColor="#FF5B9640" />
+    <path android:pathData="M90,0 H102 V108 H90 Z" android:fillColor="#FF5B9640" />
+</vector>

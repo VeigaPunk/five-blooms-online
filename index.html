@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Five Blooms</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css"></head>
+<body>
+<div id="wrap"><canvas id="game" aria-label="Garden table"></canvas><div id="stage">
+<div id="ui">
+  <section id="s-loading" class="screen on">
+    <h1 class="logo">Five Blooms</h1>
+    <div class="loadbar"><i id="loadbar"></i></div>
+    <p class="hint">Watering the beds…</p>
+  </section>
+
+  <section id="s-title" class="screen">
+    <h1 class="logo">Five Blooms</h1>
+    <p class="tag">Plant five seeds. Pray for the fifth.</p>
+    <div class="menu">
+      <button id="start" class="btn big">Play Solo</button>
+      <button id="duelBtn" class="btn">Two Players</button>
+      <button id="howBtn" class="btn">How to Play</button>
+    </div>
+    <p id="titleStats" class="chip wide"></p>
+    <p class="keys key-only">Enter: Solo · 2: Two Players · H: How to Play · M: Sound</p>
+    <a id="appLink" class="app-link" href="app/" hidden>Android app</a>
+  </section>
+
+  <section id="s-hosts" class="screen">
+    <header class="topbar"><button class="btn small" data-back>◀ Back</button><h2 id="hostsHead">Choose a garden</h2><span id="hostsPurse" class="chip"></span></header>
+    <div id="hostCards"></div>
+    <footer class="hostfoot">
+      <label class="toggle"><input type="checkbox" id="houseRule"><span id="houseRuleText">House rule: one replant each per round</span></label>
+      <span class="keys key-only">← → choose · Enter sit · R house rule · Esc back</span>
+      <span class="keys touch-only">Tap a garden to choose it · tap it again to sit</span>
+    </footer>
+  </section>
+
+  <section id="s-table" class="screen">
+    <header id="hud"><span id="hudA" class="chip"></span><span id="hudMid"></span><span id="hudB" class="chip"></span></header>
+    <div id="tagB" class="nametag"></div><div id="tagA" class="nametag"></div>
+    <div id="liveB" class="live"></div><div id="liveA" class="live"></div>
+    <button id="plantB" class="btn plant">Plant</button><button id="plantA" class="btn plant">Plant</button>
+    <div id="timerB" class="timer"><i></i></div><div id="timerA" class="timer"><i></i></div>
+    <button id="ticket" class="ticket" title="Seed fingerprint"></button>
+    <div id="tease"></div>
+    <div id="callout"></div>
+
+    <div id="stakePanel" class="panel">
+      <h2 id="stakeHead">Stakes</h2>
+      <p id="stakeSub" class="sub"></p>
+      <div class="cols">
+        <div class="col" data-side="a">
+          <h3 class="who"></h3>
+          <div class="amount"><button class="btn small minus" aria-label="Lower stake">−</button><b class="val"></b><button class="btn small plus" aria-label="Raise stake">+</button></div>
+          <p class="purse"></p>
+          <div class="lamps"><i class="l1"></i><i class="l2"></i></div>
+          <div class="secret"><label for="secretA">Secret number (0 – 4294967295)</label><div class="row"><input id="secretA" maxlength="10" inputmode="numeric" spellcheck="false" autocomplete="off"><button class="btn small dice" title="New random secret">⚄</button></div></div>
+          <button class="btn accept">Accept</button>
+          <p class="keyhint"></p>
+        </div>
+        <div class="col" data-side="b">
+          <h3 class="who"></h3>
+          <div class="amount"><button class="btn small minus" aria-label="Lower stake">−</button><b class="val"></b><button class="btn small plus" aria-label="Raise stake">+</button></div>
+          <p class="purse"></p>
+          <div class="lamps"><i class="l1"></i><i class="l2"></i></div>
+          <div class="secret"><label for="secretB">Secret number (0 – 4294967295)</label><div class="row"><input id="secretB" maxlength="10" inputmode="numeric" spellcheck="false" autocomplete="off"><button class="btn small dice" title="New random secret">⚄</button></div></div>
+          <button class="btn accept">Accept</button>
+          <p class="keyhint"></p>
+        </div>
+      </div>
+      <div class="potline">Pot <b id="potVal"></b></div>
+      <p id="stakeRule" class="sub rule"></p>
+      <ol id="coach" aria-label="Your first round"><li>Set a stake &amp; Accept</li><li>Accept again</li><li>Plant five seeds</li></ol>
+      <button id="declineBtn" class="btn small ghost">Change stakes</button>
+      <button id="leaveStake" class="btn small ghost">Leave table</button>
+    </div>
+
+    <div id="replantBar" class="panel slim"><p id="replantText"></p><button id="keepBtn" class="btn small">Keep my bed</button></div>
+
+    <div id="resultPanel" class="panel">
+      <h2 id="resTitle"></h2>
+      <p id="resHands"></p>
+      <p id="resCoins" class="big"></p>
+      <p id="resStreak" class="sub"></p>
+      <div class="menu row">
+        <button id="verifyBtn" class="btn">Verify</button>
+        <button id="nextBtn" class="btn big">Next Round</button>
+        <button id="leaveBtn" class="btn small ghost">Leave</button>
+      </div>
+      <p class="keys">V verify · Enter next round · Esc leave</p>
+    </div>
+  </section>
+
+  <section id="s-verify" class="screen">
+    <div class="sheet">
+      <h2>Fair dice check</h2>
+      <p class="sub" id="vAlgo"></p>
+      <dl id="vFacts"></dl>
+      <div id="vLog" class="log"></div>
+      <p id="vVerdict" class="verdict"></p>
+      <div class="menu row"><button id="vRun" class="btn">Replay Again</button><button class="btn big" data-back>Back to Table</button></div>
+    </div>
+  </section>
+
+  <section id="s-howto" class="screen">
+    <div class="sheet">
+      <h2>How to Play</h2>
+      <div class="howcols">
+        <div>
+          <p>Pick a garden host. Set your stake; both stakes sit side by side. Each side presses <b>Accept</b>, then <b>Accept</b> again on the “Are you sure?” ticket. Changing any stake clears every accept.</p>
+          <p>Both sides seal a secret whole number (0 to 4294967295). The seed is “five-blooms/v1 : round : your number : rival’s number”, and the table pins its SHA-256 fingerprint before the first seed goes in. The dice are xoshiro128**, keyed only by that seed.</p>
+          <p>Take turns planting five seeds. Each seed takes a breath to sprout, then opens in one of seven colours. The fourth and fifth breathe longest.</p>
+          <p><b>Frost bloom</b> (rare): that bed withers and must be replanted from scratch.</p>
+          <p><b>House rule</b> (on from the second garden; each table has its switch on the host row): once both beds are full, each side may dig up one bloom and replant it, or keep the bed.</p>
+          <p>Best hand takes the pot. Same hand? Higher colours win (Peony high, Poppy low). Identical beds split.</p>
+          <p>After the round, <b>Verify</b> replays it from the revealed seed.</p>
+        </div>
+        <div>
+          <table id="oddsTable"></table>
+          <p class="sub" id="howKeys"></p>
+        </div>
+      </div>
+      <div class="menu row"><button class="btn big" data-back>Got it</button></div>
+    </div>
+  </section>
+</div>
+<p id="status" class="sr" aria-live="polite"></p>
+<div id="crash" class="toast" role="alert"><p>Something went wrong in the garden. Your purse and any round in the ground are saved.</p><button id="crashCopy" class="btn small">Copy report</button> <button id="crashClose" class="btn small ghost">Close</button></div>
+<button id="mute" class="btn small" aria-label="Sound">♪</button>
+</div></div>
+<script type="module" src="./client.js"></script>
+</body></html>

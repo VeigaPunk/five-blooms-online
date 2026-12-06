@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Five Blooms for Android</title>
+<meta name="description" content="Download Five Blooms for Android: stake play coins with a garden host, plant five seeds in turn, and check every round's dice afterwards.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='3.6' r='3' fill='%23e2413b' stroke='%232b1d14'/%3E%3Ccircle cx='12.2' cy='6.7' r='3' fill='%23f08a24' stroke='%232b1d14'/%3E%3Ccircle cx='10.6' cy='11.6' r='3' fill='%23f4cf2c' stroke='%232b1d14'/%3E%3Ccircle cx='5.4' cy='11.6' r='3' fill='%233f7fe0' stroke='%232b1d14'/%3E%3Ccircle cx='3.8' cy='6.7' r='3' fill='%23f27fb2' stroke='%232b1d14'/%3E%3Ccircle cx='8' cy='8' r='2.3' fill='%23ffd84a' stroke='%232b1d14'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="page">
+  <header class="masthead">
+    <h1>Five Blooms</h1>
+    <p class="tagline">for Android</p>
+  </header>
+
+  <section id="get" class="panel">
+    <h2>The Android app</h2>
+    <p>Five Blooms is a garden hand game. Stake play coins with one of five garden hosts, take turns planting five seeds, and the best bed of blooms takes the pot. Every round can be checked afterwards: Verify replays it from the seed both sides sealed before the first seed went in.</p>
+    <p>The app is the same game full-screen in landscape. It needs no permissions, works offline, and keeps your purse, streaks and settings on the phone.</p>
+    <p class="download-row"><a id="download" class="btn big" href="https://github.com/VeigaPunk/five-blooms-online/releases/latest/download/five-blooms.apk">Download the APK</a></p>
+    <p class="small">Needs Android 8.0 or later. Free, from the game's public GitHub releases. Play coins only; nothing is bought or sold.</p>
+  </section>
+
+  <section id="install" class="panel">
+    <h2>Installing</h2>
+    <ol>
+      <li>Tap Download. Your browser may warn that the file can harm your device: the app is not from the Play Store, so Android treats it as unknown; keep it.</li>
+      <li>Open five-blooms.apk from the download notification or your Downloads.</li>
+      <li>If Android says your browser is not allowed to install apps, open the settings it offers, turn on Allow from this source, go back and tap Install.</li>
+      <li>Open Five Blooms from your apps.</li>
+    </ol>
+    <p>To update, download the latest APK and install it over the old one; your purse and settings stay.</p>
+  </section>
+
+  <section id="check" class="panel">
+    <h2>Checking the download</h2>
+    <p>Every release is signed with the same key. Its signing certificate SHA-256 is:</p>
+    <code id="cert"><span>764166d60887c5bc1816a0ead92a8d53</span><span>e13cae09b8e987004425690ac9dd7de6</span></code>
+    <p>With the Android SDK: <code class="cmd">apksigner verify --print-certs five-blooms.apk</code> and compare the line "certificate SHA-256 digest".</p>
+    <p>Android also refuses to install an update signed with any other key.</p>
+  </section>
+
+  <nav class="foot" aria-label="Five Blooms links">
+    <a href="../">&lsaquo; Back to the game</a>
+    <a href="https://github.com/VeigaPunk/five-blooms-online/releases">All releases</a>
+  </nav>
+</main>
+</body>
+</html>

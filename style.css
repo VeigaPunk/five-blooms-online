@@ -1,0 +1,177 @@
+/* Five Blooms — Flash-era parlour UI on a fixed 960x540 stage. Palette from design/style.md. */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d140d;color:#2b1d14;font:15px/1.3 Verdana,"DejaVu Sans",sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#wrap{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(#3a2716,#140d08 70%)}
+#stage{position:absolute;left:0;top:0;width:960px;height:540px;transform-origin:0 0;overflow:hidden}
+/* The canvas sits outside the scaled stage and is sized to the same letterbox rect in client.js fit(), so a capture that pins it to 1280x720 still frames the whole garden. */
+#game{position:absolute;left:0;top:0;width:960px;height:540px;display:block;background:#6fae4f;box-shadow:0 0 0 4px #2b1d14,0 20px 60px #000c}
+#ui{position:absolute;inset:0}
+.screen{position:absolute;inset:0;display:none}
+.screen.on{display:block}
+
+/* --- type & chrome --- */
+.logo{position:absolute;left:0;right:0;top:92px;margin:0;text-align:center;font:900 76px/1 "Trebuchet MS",Verdana,sans-serif;letter-spacing:2px;color:#ffd84a;-webkit-text-stroke:5px #2b1d14;paint-order:stroke fill;text-shadow:0 6px 0 #2b1d14,0 10px 18px #0006;transform:rotate(-2deg)}
+.tag{position:absolute;left:0;right:0;top:184px;margin:0;text-align:center;font:700 20px "Trebuchet MS",sans-serif;color:#fff;-webkit-text-stroke:4px #2b1d14;paint-order:stroke fill}
+.keys{margin:0;font-size:12.5px;color:#fff;-webkit-text-stroke:3px #2b1d14;paint-order:stroke fill;letter-spacing:.3px}
+.hint{position:absolute;left:0;right:0;top:330px;text-align:center;color:#fff;-webkit-text-stroke:3px #2b1d14;paint-order:stroke fill}
+.chip{display:inline-block;padding:4px 12px;border:3px solid #2b1d14;border-radius:14px;background:#f5e6c8;font-weight:700;box-shadow:inset 0 -3px 0 #d9c49a}
+.chip.bump{animation:bump .32s ease-out}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.14);background:#fff3c4}100%{transform:scale(1)}}
+.chip.wide{position:absolute;left:50%;top:420px;transform:translateX(-50%);white-space:nowrap}
+.sub{margin:4px 0;color:#6b4a2e;font-size:13px}
+
+.btn{font:800 16px "Trebuchet MS",Verdana,sans-serif;color:#2b1d14;background:linear-gradient(#ffe58a,#f0b93a);border:3px solid #2b1d14;border-radius:12px;padding:8px 18px;cursor:pointer;box-shadow:0 4px 0 #2b1d14;transition:transform .06s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active,.btn.pressed{transform:translateY(3px);box-shadow:0 1px 0 #2b1d14}
+.btn:disabled{filter:grayscale(.9) brightness(.85);cursor:default;opacity:.7}
+.btn.big{font-size:21px;padding:11px 28px}
+.btn.small{font-size:13px;padding:4px 10px;border-radius:9px;box-shadow:0 3px 0 #2b1d14}
+.btn.ghost{background:#f5e6c8}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.hcard:focus-visible,.ticket:focus-visible,.toggle:focus-within{outline:3px dashed #2b1d14;outline-offset:4px}
+/* first run: How to Play wears a small "start here" tag until it has been opened */
+.btn.new{position:relative}
+.btn.new::after{content:"New? Start here";position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%) rotate(-3deg);white-space:nowrap;font:800 13px "Trebuchet MS",sans-serif;padding:3px 9px;border:3px solid #2b1d14;border-radius:10px;background:#4cc38a;color:#fff;-webkit-text-stroke:0;box-shadow:0 3px 0 #2b1d14}
+.menu{position:absolute;left:0;right:0;top:250px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.menu .btn{min-width:230px}
+.menu.row{position:static;flex-direction:row;justify-content:center;gap:12px;margin-top:10px}
+.menu.row .btn{min-width:0}
+#s-title .keys{position:absolute;bottom:14px;left:0;right:0;text-align:center}
+
+/* --- loading --- */
+.loadbar{position:absolute;left:330px;top:280px;width:300px;height:22px;border:3px solid #2b1d14;border-radius:12px;background:#f5e6c8;overflow:hidden}
+.loadbar i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,#4cc38a 0 10px,#3aa676 10px 20px)}
+
+/* --- hosts row --- */
+.topbar{position:absolute;left:0;right:0;top:0;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#8a5a32;border-bottom:4px solid #2b1d14}
+.topbar h2{margin:0;font:900 24px "Trebuchet MS",sans-serif;color:#ffd84a;-webkit-text-stroke:4px #2b1d14;paint-order:stroke fill}
+#hostCards{position:absolute;left:0;right:0;top:252px;height:220px}
+.hcard{position:absolute;top:0;width:172px;height:212px;margin-left:-86px;padding:10px 8px;border:3px solid #2b1d14;border-radius:12px;background:#f5e6c8;box-shadow:0 5px 0 #2b1d14;text-align:center;cursor:pointer;transition:transform .12s}
+.hcard h3{margin:0;font:900 16px "Trebuchet MS",sans-serif}
+.hcard .gd{margin:2px 0 6px;font-size:12px;color:#6b4a2e;font-style:italic}
+.hcard .lim{margin:2px 0;font-weight:700;font-size:13px}
+.hcard .bank{margin:2px 0;font-size:12px}
+.hcard .bio{margin:6px 0 0;font-size:12px;color:#6b4a2e;line-height:1.25}
+.hcard .lock{margin-top:6px;font-size:12px;font-weight:700;color:#a3342c}
+.hcard .ros{position:absolute;right:6px;top:-12px;font-size:12px;background:#e2413b;color:#fff;border:2px solid #2b1d14;border-radius:10px;padding:1px 6px}
+.hcard .hr{position:absolute;left:6px;top:-12px;font:800 12px "Trebuchet MS",sans-serif;background:#4cc38a;color:#fff;border:2px solid #2b1d14;border-radius:10px;padding:1px 7px}
+.hcard.sel{transform:translateY(-8px);background:#fff6df;box-shadow:0 0 0 4px #ffd84a,0 9px 0 #2b1d14}
+.hcard.locked{filter:grayscale(.7);opacity:.85;cursor:not-allowed}
+.hostfoot{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:space-between;align-items:center;padding:0 56px 0 14px}
+.toggle{display:flex;gap:8px;align-items:center;padding:5px 12px;border:3px solid #2b1d14;border-radius:12px;background:#f5e6c8;font-weight:700;cursor:pointer}
+.toggle input{width:18px;height:18px;accent-color:#4cc38a}
+
+/* --- table --- */
+#hud{position:absolute;left:0;right:0;top:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:#8a5a32cc;border-bottom:3px solid #2b1d14}
+#hudMid{font:900 17px "Trebuchet MS",sans-serif;color:#fff;-webkit-text-stroke:3px #2b1d14;paint-order:stroke fill;text-align:center}
+.nametag{position:absolute;left:34px;width:176px;text-align:center;font:800 14px "Trebuchet MS",sans-serif;padding:3px 0;border:3px solid #2b1d14;border-radius:10px;background:#f5e6c8}
+#tagB{top:238px}#tagA{top:494px}
+.nametag.turn{background:#ffd84a;box-shadow:0 0 0 3px #fff}
+.live{position:absolute;left:724px;width:220px;min-height:52px;padding:6px 10px;border:3px solid #2b1d14;border-radius:12px;background:#f5e6c8e8;font-size:12px}
+.live b{display:block;font:900 18px "Trebuchet MS",sans-serif}
+.live .dots{display:flex;gap:4px;margin-top:4px}
+.live .dots i{width:16px;height:16px;border:2px solid #2b1d14;border-radius:50%;background:#d9c49a}
+#liveB{top:76px}#liveA{top:318px}
+.plant{position:absolute;left:744px;width:180px}
+#plantB{top:166px}#plantA{top:408px}
+.plant.go{animation:bob .7s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) scale(1.04)}}
+.timer{position:absolute;left:744px;width:180px;height:8px;border:2px solid #2b1d14;border-radius:5px;background:#f5e6c8;overflow:hidden}
+.timer i{display:block;height:100%;background:#4cc38a}
+#timerB{top:216px}#timerA{top:458px}
+.ticket{position:absolute;left:276px;top:296px;width:408px;height:24px;font:700 12px "Courier New",monospace;color:#2b1d14;background:#fff6df;border:2px dashed #8a5a32;border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px;box-shadow:0 2px 0 #2b1d1455}
+#callout{position:absolute;left:0;right:0;text-align:center;pointer-events:none;font:900 46px/1 "Trebuchet MS",sans-serif;color:#ffd84a;-webkit-text-stroke:6px #2b1d14;paint-order:stroke fill;text-shadow:0 5px 0 #2b1d14;opacity:0}
+#callout.show{animation:drop 1.6s ease-out forwards}
+#callout.big{font-size:64px;color:#fff}
+@keyframes drop{0%{opacity:0;transform:translateY(-40px) scale(1.6,.6)}12%{opacity:1;transform:translateY(0) scale(.9,1.15)}20%{transform:scale(1.05,.95)}28%{transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+#tease{position:absolute;left:230px;width:500px;text-align:center;pointer-events:none;font:800 18px "Trebuchet MS",sans-serif;color:#fff;-webkit-text-stroke:4px #2b1d14;paint-order:stroke fill;opacity:0;transition:opacity .3s}
+#tease.on{opacity:1}
+
+.panel{position:absolute;display:none;border:4px solid #2b1d14;border-radius:16px;background:#f5e6c8;box-shadow:inset 0 0 0 4px #fff6df,0 8px 0 #2b1d14,0 18px 40px #0007;text-align:center;padding:12px 16px}
+.panel.on{display:block;animation:pop .22s ease-out}
+@keyframes pop{0%{transform:scale(.85);opacity:0}70%{transform:scale(1.03)}100%{transform:none;opacity:1}}
+.panel h2{margin:0;font:900 26px "Trebuchet MS",sans-serif;color:#2b1d14}
+#stakePanel{left:200px;top:60px;width:560px;height:440px}
+#stakePanel.confirm{background:#fff0c8}
+#stakePanel.confirm h2{color:#a3342c}
+.cols{display:flex;gap:14px;margin-top:8px}
+.col{flex:1;padding:8px;border:3px solid #8a5a32;border-radius:12px;background:#fff6df;position:relative}
+.col .who{margin:0 0 4px;font:900 17px "Trebuchet MS",sans-serif}
+.amount{display:flex;align-items:center;justify-content:center;gap:10px}
+.amount .val{min-width:96px;font:900 30px "Trebuchet MS",sans-serif;color:#9a6a14;-webkit-text-stroke:1px #2b1d14}
+.amount .val::after{content:" ◉";font-size:16px;color:#e0b040}
+.col .purse{margin:2px 0;font-size:12px;color:#6b4a2e}
+.lamps{display:flex;justify-content:center;gap:8px;margin:6px 0}
+.lamps i{width:22px;height:22px;border:3px solid #2b1d14;border-radius:50%;background:#7a4a2a;box-shadow:inset 0 -3px 0 #0004}
+.lamps i.on{background:#4cc38a;box-shadow:0 0 10px #4cc38a,inset 0 -3px 0 #0003}
+.secret{visibility:hidden;margin:4px 0}
+#stakePanel.confirm .secret{visibility:visible}
+.secret label{font-size:12px;font-weight:700;color:#6b4a2e}
+.secret .row{display:flex;gap:4px;justify-content:center}
+.secret input{width:170px;font:700 13px "Courier New",monospace;padding:4px 6px;border:2px solid #2b1d14;border-radius:6px;background:#fff;user-select:text;-webkit-user-select:text}
+.col .accept{width:90%;margin-top:4px}
+.col .accept.done{background:linear-gradient(#a8f0c8,#4cc38a)}
+.keyhint{margin:4px 0 0;font-size:12px;color:#6b4a2e}
+.potline{margin-top:8px;font:800 18px "Trebuchet MS",sans-serif}
+#stakeRule{margin:4px 24px 0;font-size:13px;font-weight:700}
+/* first-round coach: three steps to the first seed, current one lit */
+#coach{position:absolute;left:0;right:0;top:-17px;margin:0;padding:0;list-style:none;display:flex;justify-content:center;gap:6px;counter-reset:step}
+#coach li{counter-increment:step;font:800 12px "Trebuchet MS",sans-serif;padding:3px 8px;border:2px solid #8a5a32;border-radius:9px;background:#fff6df;color:#8a6a4a;white-space:nowrap}
+#coach li::before{content:counter(step) ". "}
+#coach li.now{background:#ffd84a;border-color:#2b1d14;color:#2b1d14;box-shadow:0 2px 0 #2b1d14}
+#coach li.done{color:#2f8a5a;border-color:#4cc38a}
+#coach li.done::before{content:"✓ "}
+.potline b{color:#9a6a14}
+#declineBtn{position:absolute;left:14px;bottom:12px}
+#leaveStake{position:absolute;right:14px;bottom:12px}
+#stakePanel:not(.confirm) #declineBtn{display:none}
+.panel.slim{left:724px;top:160px;width:224px;padding:8px 10px;text-align:center}
+.panel.slim p{margin:0 0 6px;font-weight:700;font-size:12px;line-height:1.3}
+#resultPanel{left:234px;top:166px;width:484px;padding:6px 10px 8px}
+#resultPanel.win{background:#fff3c4}
+#resultPanel.lose{background:#ead9c0}
+#resTitle{font-size:26px !important}
+#resultPanel.win #resTitle{color:#2f8a5a}
+#resultPanel.lose #resTitle{color:#a3342c}
+#resHands{margin:3px 0;font-size:12px;line-height:1.35}
+#resCoins.big{display:inline-block;margin:2px 8px 0 0;font:900 20px "Trebuchet MS",sans-serif;color:#9a6a14}
+#resStreak{display:inline-block;margin:0;font-size:12px}
+#resultPanel .menu.row{margin-top:4px}
+#resultPanel .btn.big{font-size:18px;padding:7px 20px}
+#resultPanel .btn{padding:6px 14px}
+#resultPanel .keys{display:none}
+
+/* --- sheets --- */
+.sheet{position:absolute;left:40px;top:24px;width:880px;height:492px;padding:14px 20px;border:4px solid #2b1d14;border-radius:16px;background:#f5e6c8;box-shadow:inset 0 0 0 4px #fff6df,0 8px 0 #2b1d14}
+.sheet h2{margin:0;font:900 26px "Trebuchet MS",sans-serif;text-align:center}
+#vFacts{display:grid;grid-template-columns:150px 1fr;gap:2px 10px;margin:8px 0;font-size:12px}
+#vFacts dt{font-weight:700;text-align:right}
+#vFacts dd{margin:0;font-family:"Courier New",monospace;word-break:break-all}
+.log{height:150px;overflow:auto;border:2px solid #8a5a32;border-radius:8px;background:#fff6df;font:12px "Courier New",monospace;padding:4px 8px}
+.log table{border-collapse:collapse;width:100%}
+.log td,.log th{padding:1px 6px;text-align:left;border-bottom:1px solid #e8d6b0}
+.log .sw{display:inline-block;width:11px;height:11px;border:2px solid #2b1d14;border-radius:50%;vertical-align:-2px;margin-right:4px}
+.verdict{margin:8px 0 0;text-align:center;font:900 18px "Trebuchet MS",sans-serif}
+.verdict.ok{color:#2f8a5a}.verdict.bad{color:#a3342c}
+.howcols{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;font-size:13px}
+.howcols p{margin:6px 0}
+#oddsTable{border-collapse:collapse;width:100%;font-size:13px;margin-top:6px}
+#oddsTable td,#oddsTable th{padding:3px 8px;border-bottom:2px solid #e8d6b0;text-align:left}
+#oddsTable td:last-child,#oddsTable th:last-child{text-align:right}
+.sheet .menu.row{position:absolute;left:0;right:0;top:auto;bottom:14px}
+
+#mute{position:absolute;right:8px;bottom:8px;z-index:5;width:36px;height:34px;padding:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.toast{position:absolute;left:250px;right:250px;top:60px;z-index:9;display:none;padding:10px 14px;border:4px solid #2b1d14;border-radius:14px;background:#fff0c8;box-shadow:0 6px 0 #2b1d14;text-align:center}
+.toast.on{display:block}
+.toast p{margin:0 0 8px;font-weight:700;font-size:14px}
+#mute.off{text-decoration:line-through;background:#d9c49a}
+#s-table #mute{bottom:8px}
+/* input mode: key prompts for a keyboard, tap prompts for a touch screen (class "touch" on <html>, set in client.js) */
+.touch .key-only,html:not(.touch) .touch-only{display:none}
+/* the site's Android download page; hidden inside the app and in the workspace (client.js) */
+.app-link{position:absolute;left:14px;bottom:10px;padding:4px 8px;font:700 12.5px "Trebuchet MS",Verdana,sans-serif;letter-spacing:.3px;color:#fff;-webkit-text-stroke:3px #2b1d14;paint-order:stroke fill;text-decoration:none;opacity:.85}
+.app-link:hover{opacity:1;text-decoration:underline}
+.app-link:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.app-link[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
