@@ -1747,17 +1747,20 @@ export function createRenderer(canvas) {
         const key = 'table:' + host + ':' + (night ? 'night' : 'day');
         const bg = ensureBackdrop(key, cg => drawTableBackdrop(cg, night, host));
         g.drawImage(bg, 0, 0, STAGE.W, STAGE.H);
-        drawAir(g, scene, host, night, tension);
-        drawTableScreen(g, scene, night, tension);
-        drawPot(g, scene, host);
-        drawLife(g, scene, host, night);
         if (screen === 'verify' || screen === 'howto') {
+          // Sheets are opaque: draw just the cached garden, dimmed, without redrawing the live table on top.
           g.fillStyle = 'rgba(24,20,34,0.58)';
           g.fillRect(0, 0, STAGE.W, STAGE.H);
           // faint parchment glow so DOM panels read against the dim
           rrPath(g, 24, 64, 912, 412, 18);
           g.lineWidth = 3; g.strokeStyle = 'rgba(245,230,200,0.22)'; g.stroke();
+          g.restore();
+          return;
         }
+        drawAir(g, scene, host, night, tension);
+        drawTableScreen(g, scene, night, tension);
+        drawPot(g, scene, host);
+        drawLife(g, scene, host, night);
       }
 
       // frost overlays ride on top of the bed art
