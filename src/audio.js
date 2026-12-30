@@ -862,6 +862,8 @@ export function createAudio() {
     if (!ctx || _muted || pageHidden || !musicTrack || gen !== musicGen) return;
     const ahead = 0.25;
     try {
+      // after a stall, restart the clock instead of scheduling missed beats in the past
+      if (musicNextBeat < ctx.currentTime - 0.25) musicNextBeat = ctx.currentTime + 0.05;
       let guard = 0;
       while (musicNextBeat < ctx.currentTime + ahead && guard++ < 96) {
         scheduleBeat(musicBar, musicBeat, musicNextBeat);

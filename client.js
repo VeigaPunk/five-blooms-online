@@ -24,12 +24,21 @@ let save = fresh();
 try {
   const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
   if (raw && typeof raw === 'object') {
-    save = { ...save, ...raw, duel: { ...save.duel, ...(raw.duel || {}) } };
+    // Field by field from fresh(), so a wrong type falls back to its default instead of poisoning the loop.
+    const int = (v, lo = 0) => Number.isInteger(v) && v >= lo;
+    for (const k of ['purse', 'bestPurse', 'bestStreak', 'wins', 'losses', 'ties', 'rounds', 'bailouts', 'frosts']) if (int(raw[k])) save[k] = raw[k];
+    // A cold streak is negative and bestHand starts at -1: both are valid integers from a real save.
+    if (Number.isInteger(raw.streak)) save.streak = raw.streak;
+    if (int(raw.bestHand, -1)) save.bestHand = raw.bestHand;
+    if (Array.isArray(raw.banks)) save.banks = save.banks.map((d, i) => int(raw.banks[i]) ? raw.banks[i] : d);
+    if (Array.isArray(raw.rosettes) && raw.rosettes.length === C.hosts.length && raw.rosettes.every(n => int(n))) save.rosettes = raw.rosettes.slice();
+    if (raw.duel && typeof raw.duel === 'object') for (const s of SIDES) if (int(raw.duel[s])) save.duel[s] = raw.duel[s];
+    for (const k of ['muted', 'coached', 'seenHowTo']) if (typeof raw[k] === 'boolean') save[k] = raw[k];
     // Saves from before per-table rules held one switch for every table: on stays on everywhere.
     if (!Array.isArray(raw.houseRules) || raw.houseRules.length !== C.hosts.length) save.houseRules = HOUSE_DEFAULT.map(d => raw.houseRule === true || d);
-    delete save.houseRule;
-    if (raw.coached === undefined) save.coached = (raw.rounds || 0) > 0;
-    if (raw.seenHowTo === undefined) save.seenHowTo = (raw.rounds || 0) > 0;
+    else save.houseRules = save.houseRules.map((d, i) => typeof raw.houseRules[i] === 'boolean' ? raw.houseRules[i] : d);
+    if (raw.coached === undefined) save.coached = save.rounds > 0;
+    if (raw.seenHowTo === undefined) save.seenHowTo = save.rounds > 0;
   }
 } catch {}
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {} };
@@ -219,7 +228,7 @@ function renderHosts() {
       + (i === hostSel && !lock ? '<span class="sit"><span class="touch-only">Tap to sit</span><span class="key-only">Click to sit</span></span>' : '');
   });
 }
-$('houseRule').addEventListener('change', e => { save.houseRules[hostSel] = e.target.checked; persist(); audio.sfx('click'); e.target.blur(); renderHosts(); });
+$('houseRule').addEventListener('change', e => { save.houseRules[hostSel] = e.target.checked; persist(); audio.sfx('click'); renderHosts(); });
 
 function sit(i) {
   if (locked(i)) { audio.sfx('acceptsReset'); return; }
@@ -254,7 +263,8 @@ function bumpStake(side, dir) {
 }
 // Secrets are whole numbers 0..4294967295 (the shape shared with The Sand Circle); the client offers a random one and accepts a typed one.
 const SECRET_RE = /^\d{1,10}$/;
-function newSecret(side) { cols[side].querySelector('input').value = String(rnd32()); }
+const secretBad = { a: false, b: false };
+function newSecret(side) { secretBad[side] = false; cols[side].querySelector('input').value = String(rnd32()); }
 function secretOf(side) {
   const inp = cols[side].querySelector('input'), v = inp.value.trim();
   if (!SECRET_RE.test(v) || Number(v) > 4294967295) newSecret(side);
@@ -262,7 +272,17 @@ function secretOf(side) {
 }
 function accept(side) {
   if (!human(side)) return;
-  if (V.stage === 'confirm') { cols[side].querySelector('input').blur(); secretOf(side); } // lock in a valid secret before the final accept
+  if (V.stage === 'confirm') {
+    const inp = cols[side].querySelector('input');
+    inp.blur(); // restores the field's number when emptied
+    const v = inp.value.trim();
+    if (v && (!SECRET_RE.test(v) || Number(v) > 4294967295)) {
+      secretBad[side] = true; audio.sfx('acceptsReset');
+      setText(cols[side].querySelector('.keyhint'), 'Enter a whole number from 0 to 4294967295');
+      return;
+    }
+    secretBad[side] = false; secretOf(side); // an empty field gets a random secret so the round never stalls
+  }
   if (send({ type: 'accept', side })) audio.sfx('accept', { level: V.stage === 'confirm' || V.stage === 'secrets' ? 2 : 1 });
 }
 function decline(side) { if (send({ type: 'decline', side })) audio.sfx('acceptsReset'); }
@@ -277,6 +297,7 @@ for (const s of SIDES) {
   const field = col.querySelector('input');
   field.addEventListener('focus', () => { field.placeholder = field.value; field.value = ''; });
   field.addEventListener('blur', () => { if (!field.value.trim()) field.value = field.placeholder; field.placeholder = ''; });
+  field.addEventListener('input', () => { secretBad[s] = false; });
 }
 $('declineBtn').addEventListener('click', e => { e.currentTarget.blur(); decline('a'); });
 $('leaveStake').addEventListener('click', e => { e.currentTarget.blur(); leaveTable(); });
@@ -305,10 +326,11 @@ function renderStake() {
     setText(btn, done ? (st === 'stake' ? 'Accepted' : 'Locked in') : st === 'stake' ? 'Accept' : 'Accept again');
     col.querySelector('.secret').style.display = mine ? '' : 'none';
     const field = col.querySelector('input');
-    if (st !== 'confirm' && document.activeElement === field) field.blur(); // a disabled field would keep the focus and never restore its number
-    field.disabled = st !== 'confirm';
+    field.disabled = st !== 'confirm' || !!done; // a locked-in secret cannot be edited before the rival's final accept
+    col.querySelector('.dice').disabled = field.disabled; // the dice button must not overwrite a locked-in secret either
+    if (field.disabled && document.activeElement === field) field.blur(); // a disabled field would keep the focus and never restore its number
     const tapHint = st === 'stake' ? 'Tap − / + to stake, then Accept' : 'Keep the number or type your own';
-    setText(col.querySelector('.keyhint'), mode === 'solo' ? (mine ? (touchMode ? tapHint : st === 'stake' ? '↑ ↓ stake · Enter accept' : 'Enter accept · Esc change stakes') : st === 'stake' ? (done ? 'Accepted.' : 'Waiting for you…') : done ? 'Locked in. Seals a secret of its own.' : 'Waiting for you…')
+    setText(col.querySelector('.keyhint'), st === 'confirm' && secretBad[s] ? 'Enter a whole number from 0 to 4294967295' : mode === 'solo' ? (mine ? (touchMode ? tapHint : st === 'stake' ? '↑ ↓ stake · Enter accept' : 'Enter accept · Esc change stakes') : st === 'stake' ? (done ? 'Accepted.' : 'Waiting for you…') : done ? 'Locked in. Seals a secret of its own.' : 'Waiting for you…')
       : touchMode ? tapHint : s === 'a' ? 'A / D stake · W accept · S back' : '← / → stake · ↑ accept · ↓ back');
   }
   setText($('potVal'), coins(V.stake.a + V.stake.b));
@@ -395,6 +417,8 @@ function renderLive() {
   if (showT) setText(t, V.stage === 'settled' ? `Seed revealed — ${touchMode ? 'tap' : 'click'} to verify · ${V.fingerprint.slice(0, 24)}…` : `Fingerprint SHA-256 ${V.fingerprint}`);
   const rb = $('replantBar'), rOn = V.stage === 'replant' && !V.pending && human(V.replantTurn);
   rb.classList.toggle('on', rOn);
+  // Keep Right's replant timer clear of the replant prompt panel, however many lines it wraps to.
+  $('timerB').style.top = (rOn && V.replantTurn === 'b') ? (rb.offsetTop + rb.offsetHeight + 8) + 'px' : '';
   if (rOn) setText($('replantText'), `${mode === 'duel' ? sideName(V.replantTurn) + ': ' : ''}House rule — ${touchMode ? 'tap a bloom' : 'click a bloom (or 1–5)'} to dig it up and replant, or keep.`);
 }
 
@@ -414,10 +438,12 @@ function renderHud() {
 }
 
 // ---------- call-outs ----------
+let calloutTimer = 0;
 function callout(text, side, big = false) {
   const el = $('callout'); el.textContent = text;
   el.style.top = (side === 'b' ? 52 : side === 'a' ? 330 : 200) + 'px';
   el.classList.remove('show', 'big'); void el.offsetWidth; el.classList.add('show'); if (big) el.classList.add('big');
+  clearTimeout(calloutTimer); calloutTimer = setTimeout(() => el.classList.remove('show', 'big'), 1600);
 }
 function say(text, seconds, side) {
   const el = $('tease'); el.textContent = text; el.style.top = '262px';
@@ -618,7 +644,9 @@ $('vRun').addEventListener('click', e => { e.currentTarget.blur(); runVerify(); 
 const HOLD_OK = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD']);
 addEventListener('keydown', e => {
   if (e.repeat && !HOLD_OK.has(e.code)) return;
-  const typing = e.target && e.target.tagName === 'INPUT';
+  const box = e.target && e.target.tagName === 'INPUT' && e.target.type === 'checkbox';
+  if (box && e.code === 'Space') return; // a focused house-rule switch toggles natively on Space
+  const typing = e.target && e.target.tagName === 'INPUT' && !box;
   if (typing && e.code !== 'Enter' && e.code !== 'Escape') return;
   if (!typing) setTouchMode(false);
   // a focused button (Tab navigation) takes Enter / Space natively
@@ -672,13 +700,14 @@ function tableKey(k) {
   const m = map[k];
   if (!m) { if (k === 'Escape' && st === 'stake') { leaveTable(); return true; } return false; }
   const [side, act] = m;
-  if (st === 'stake' || st === 'confirm') { if (act === 'go') accept(side); else if (act === 'back') decline(side); else bumpStake(side, act); return true; }
+  if (st === 'stake' || st === 'confirm') { if (act === 'go') accept(side); else if (act === 'back') { if (st === 'confirm') decline(side); else leaveTable(); } else bumpStake(side, act); return true; }
   if (st === 'planting' && act === 'go') { plant(side); return true; }
   return false;
 }
-function toggleMute() { save.muted = !save.muted; audio.setMuted(save.muted); persist(); $('mute').classList.toggle('off', save.muted); }
+function toggleMute() { save.muted = !save.muted; audio.setMuted(save.muted); persist(); $('mute').classList.toggle('off', save.muted); $('mute').setAttribute('aria-pressed', String(!save.muted)); }
 $('mute').addEventListener('click', e => { e.currentTarget.blur(); audio.unlock(); toggleMute(); });
 $('mute').classList.toggle('off', !!save.muted);
+$('mute').setAttribute('aria-pressed', String(!save.muted));
 addEventListener('blur', () => {});
 
 // ---------- scene for the renderer ----------
@@ -723,7 +752,8 @@ function frame(now) {
   while (acc >= STEP) {
     acc -= STEP; time += STEP / 1000;
     if (screen === 'loading') { loadT += STEP; $('loadbar').style.width = Math.min(100, loadT / 7) + '%'; if (loadT >= 700) enterFromLoading(); }
-    if (screen === 'table' || screen === 'verify') { logicAcc += STEP; while (logicAcc >= LOGIC_MS) { logicAcc -= LOGIC_MS; logicTick(); } }
+    // Verify pauses the round: nothing is auto-planted or auto-kept while the table is under the sheet.
+    if (screen === 'table') { logicAcc += STEP; while (logicAcc >= LOGIC_MS) { logicAcc -= LOGIC_MS; logicTick(); } } else logicAcc = 0;
   }
   logicFrac = logicAcc / LOGIC_MS;
   if (teaseUntil && time > teaseUntil) hideTease();
@@ -743,8 +773,20 @@ function resumeRound() {
   try { rec = JSON.parse(localStorage.getItem(ROUND_KEY) || 'null'); } catch {}
   if (!rec) return false;
   const st = rec.state;
-  const ok = rec.v === 1 && (rec.mode === 'solo' || rec.mode === 'duel') && st && typeof st === 'object' && st.mode === rec.mode
-    && IN_FLIGHT.has(st.stage) && Number.isInteger(st.tick) && C.hosts[st.host] && Array.isArray(st.events) && st.beds && st.purse && Array.isArray(st.prng);
+  const uint = v => Number.isInteger(v) && v >= 0;
+  const nonNegPair = o => o && typeof o === 'object' && uint(o.a) && uint(o.b);
+  const bedOk = b => Array.isArray(b) && b.length === 5 && b.every(c => c === null || (Number.isInteger(c) && c >= 0 && c < 7));
+  const sideOrNull = s => s === null || s === 'a' || s === 'b';
+  const ok = rec && rec.v === 1 && (rec.mode === 'solo' || rec.mode === 'duel') && st && typeof st === 'object' && st.mode === rec.mode
+    && IN_FLIGHT.has(st.stage) && Number.isInteger(st.tick) && st.tick >= 0 && Number.isInteger(st.host) && C.hosts[st.host]
+    && Array.isArray(st.events) && Array.isArray(st.decisions) && Array.isArray(st.rolls) && st.beds && bedOk(st.beds.a) && bedOk(st.beds.b)
+    && nonNegPair(st.purse) && nonNegPair(st.stake) && uint(st.pot) && st.pot === st.stake.a + st.stake.b
+    && st.secrets && typeof st.secrets === 'object' && st.players && st.players[SELF]
+    && (st.pending === null || (st.pending && (st.pending.side === 'a' || st.pending.side === 'b') && Number.isInteger(st.pending.slot)
+        && st.pending.slot >= 0 && st.pending.slot < 5 && Number.isInteger(st.pending.openTick) && Number.isInteger(st.pending.plantTick)))
+    && sideOrNull(st.turn) && sideOrNull(st.replantTurn) && (Number.isInteger(st.turnSince) || (st.stage === 'secrets' && st.turnSince === null))
+    && Number.isInteger(st.idleSince) && st.replant && typeof st.replant.a === 'string' && typeof st.replant.b === 'string'
+    && (st.prng === null ? st.stage === 'secrets' : Array.isArray(st.prng) && st.prng.length === 4 && st.prng.every(n => uint(n) && n < 4294967296));
   if (ok) {
     try {
       S = st; ctx.tick = st.tick; ctx.now = ctx.tick * 1000 / L.meta.tickRate;
@@ -757,7 +799,14 @@ function resumeRound() {
     } catch {}
   }
   S = L.setup(ctx, [SELF]); V = L.viewFor(S, SELF, ctx); lastEv = Math.max(0, ...S.events.map(e => e.id));
+  // A round dropped before it can resume still had its stakes deducted at commit: return them before saving.
+  const refund = st && IN_FLIGHT.has(st.stage) && nonNegPair(st.stake) && st.pot === st.stake.a + st.stake.b && st.pot > 0;
+  if (refund) {
+    if (st.mode === 'duel' || rec.mode === 'duel') { save.duel.a += st.stake.a; save.duel.b += st.stake.b; }
+    else { save.purse += st.stake.a; if (Number.isInteger(st.host) && C.hosts[st.host]) save.banks[st.host] += st.stake.b; }
+  }
   try { localStorage.removeItem(ROUND_KEY); } catch {}
+  if (refund) persist();
   return false;
 }
 resumed = resumeRound();
@@ -867,8 +916,8 @@ function runSelfTests() {
 // ---------- test hook ----------
 window.__omGame = {
   // Logic ticks only run at a table; elsewhere the hook reports no tick, and running once the player is past the title.
-  getState: () => { const atTable = screen === 'table' || screen === 'verify'; return { ...V, tick: atTable ? V.tick : undefined, running: screen !== 'loading' && screen !== 'title', screen, phase: screen === 'loading' ? 'loading' : V.phase, save: { purse: save.purse, streak: save.streak, bestStreak: save.bestStreak } }; },
-  getStats: () => ({ fps, tick: screen === 'table' || screen === 'verify' ? V.tick : undefined, entities: 10, screen, stage: V.stage,
+  getState: () => { const atTable = screen === 'table'; return { ...V, tick: atTable ? V.tick : undefined, running: screen !== 'loading' && screen !== 'title', screen, phase: screen === 'loading' ? 'loading' : V.phase, save: { purse: save.purse, streak: save.streak, bestStreak: save.bestStreak } }; },
+  getStats: () => ({ fps, tick: screen === 'table' ? V.tick : undefined, entities: 10, screen, stage: V.stage,
     quality: { k: canvas.width / STAGE.W, cap: quality.cap, frameMs: +quality.ema.toFixed(2), drops: quality.drops }, crash: lastCrash ? lastCrash.message : null }),
   sendAction: a => { audio.unlock(); return send(a); },
   runSelfTests,
